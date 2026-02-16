@@ -1,4 +1,20 @@
 # --- CONFIGURATION PERSONNALISEE : RAJARESHELL ---
+Set-PSReadLineOption -PredictionSource History
+Set-PSReadLineOption -PredictionViewStyle ListView
+
+function Update-TerminalTitle {
+    $cpu = [math]::Round((Get-CimInstance Win32_Processor | Measure-Object -Property LoadPercentage -Average).Average)
+    $os = Get-CimInstance Win32_OperatingSystem
+    $ram = [math]::Round((($os.TotalVisibleMemorySize - $os.FreePhysicalMemory) / $os.TotalVisibleMemorySize) * 100)
+    
+    $host.ui.RawUI.WindowTitle = "RAJARESHELL | CPU: $cpu% | RAM: $ram%"
+}
+
+# Lancer la mise a jour toutes les 5 secondes en arriere-plan
+$timer = New-Object System.Timers.Timer
+$timer.Interval = 5000
+Register-ObjectEvent -InputObject $timer -EventName Elapsed -Action { Update-TerminalTitle }
+$timer.Start()
 
 # 1. La commande d'aide
 function rhelp {
