@@ -13,7 +13,7 @@
 .PARAMETER Ignore
     Tableau de motifs (wildcards) à exclure. Exemple : *.git*, bin, *.tmp
 .EXAMPLE
-    .\Generate-Tree.ps1 -Path ..\Shield -Ignore @('*.git*','bin','*.tmp', 'obj', '*.dll', 'Assets', '.vs')
+    .\Generate-Tree.ps1 -Path ..\Folder -Ignore @('*.git*','bin','*.tmp', 'obj', '*.dll', 'Assets', '.vs')
 #>
 
 param(
@@ -66,7 +66,7 @@ function Write-Tree {
     )
 
     # -------------------------------------------------
-    # 1️ Récupérer les entrées, appliquer le filtre
+    # Récupérer les entrées, appliquer le filtre
     # -------------------------------------------------
     $children = Get-ChildItem -LiteralPath $Folder -Force |
                 Where-Object { -not (Should-Ignore $_) } |
@@ -98,7 +98,7 @@ function Write-Tree {
 
         if ($item.PSIsContainer) {
             # -------------------------------------------------
-            # 2️ Calcul du préfixe pour le niveau suivant
+            # Calcul du préfixe pour le niveau suivant
             # -------------------------------------------------
             if ($i -eq $count) {
                 # Dernier élément du niveau : pas de barre verticale
@@ -117,7 +117,7 @@ function Write-Tree {
 # Point d'entrée du script
 # -------------------------------------------------------------------------
 
-# Affichage du répertoire racine (ex. : Shield/)
+# Affichage du répertoire racine
 $baseName = Split-Path -Leaf (Resolve-Path $Path)
 Write-Host ("{0}/" -f $baseName) -ForegroundColor Cyan
 
