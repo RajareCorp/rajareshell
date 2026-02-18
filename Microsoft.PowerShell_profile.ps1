@@ -1,6 +1,6 @@
 # --- CONFIGURATION PERSONNALISEE : RAJARESHELL ---
-Set-PSReadLineOption -PredictionSource History
-Set-PSReadLineOption -PredictionViewStyle ListView
+# Set-PSReadLineOption -PredictionSource History
+# Set-PSReadLineOption -PredictionViewStyle ListView
 
 function Update-TerminalTitle {
     $cpu = [math]::Round((Get-CimInstance Win32_Processor | Measure-Object -Property LoadPercentage -Average).Average)
@@ -28,7 +28,7 @@ function rhelp {
     Write-Host "rexplore   : Ouvre le dossier actuel dans l'explorateur"
     Write-Host "rport      : Gestion des ports (liste ou precis)"
     Write-Host "rip        : IPs Locale et Publique"
-    Write-Host "rscratch   : Espace de test ephémère (-clean / -py)"
+    Write-Host "rscratch   : Espace de test ephemere (-clean / -py)"
     Write-Host "rback      : Retour au dossier precedent"
     Write-Host "rbench {cmd} : Mesure le temps d'execution (Ex: rbench {python script.py})"
     Write-Host ".. / ...   : Navigation rapide"
@@ -68,20 +68,27 @@ function rvenv {
 
 # 3. Generation de l'arborescence
 function rtree {
-    param([string]$customPath = ".", [switch]$copy)
-    $scriptPath = "E:\Dev\Generate-Tree.ps1"
+    param(
+        [string]$customPath = ".", 
+        [switch]$copy
+    )
+
+    # Localisation dynamique du script compagnon
+    $scriptPath = Join-Path -Path $PSScriptRoot -ChildPath "Generate-Tree.ps1"
+
     if (Test-Path $scriptPath) {
+        # Préparation de la commande avec Bypass
         if ($copy) {
-            powershell -ExecutionPolicy Bypass -File $scriptPath -Path $customPath | Set-Clipboard
-            Write-Host "Arborescence copiee dans le presse-papier !" -ForegroundColor Magenta
+            powershell -ExecutionPolicy Bypass -File "$scriptPath" -Path "$customPath" | Set-Clipboard
+            Write-Host "Arborescence copiée dans le presse-papier !" -ForegroundColor Magenta
         } else {
-            powershell -ExecutionPolicy Bypass -File $scriptPath -Path $customPath
+            powershell -ExecutionPolicy Bypass -File "$scriptPath" -Path "$customPath"
         }
     } else {
-        Write-Host "Erreur : Script introuvable sur E:\Dev" -ForegroundColor Red
+        # L'affichage de $scriptPath ici aide à débugger si le fichier est déplacé
+        Write-Host "Erreur : Script introuvable à l'emplacement : $scriptPath" -ForegroundColor Red
     }
 }
-
 
 # 4. Edition rapide du profil
 function rprofil {
