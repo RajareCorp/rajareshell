@@ -23,7 +23,7 @@ function rhelp {
     Write-Host "rvenv      : Cree et active un venv Python"
     Write-Host "rprofil    : Ouvre la configuration du profil"
     Write-Host "rtree      : Arbre de fichiers (Option: -copy)"
-    Write-Host "rfind       : Recherche de fichiers par nom"
+    Write-Host "rfind      : Recherche de fichiers par nom"
     Write-Host "rfindtext  : Cherche un mot dans le code"
     Write-Host "rexplore   : Ouvre le dossier actuel dans l'explorateur"
     Write-Host "rport      : Gestion des ports (liste ou precis)"
@@ -59,11 +59,23 @@ function rbench {
 # 2. Gestion de l'environnement virtuel Python
 function rvenv {
     if (!(Test-Path ".venv")) {
-        Write-Host "Creation du venv..." -ForegroundColor Yellow
+        Write-Host "--- Creation du venv... ---" -ForegroundColor Yellow
+        # On tente la création standard
         python -m venv .venv
+        
+        if ($LASTEXITCODE -ne 0) {
+            Write-Host "Erreur lors de la création. Nettoyage..." -ForegroundColor Red
+            Remove-Item -Recurse -Force .venv
+            return
+        }
     }
-    Write-Host "Activation du venv..." -ForegroundColor Green
-    & .\.venv\Scripts\Activate.ps1
+    
+    if (Test-Path ".\.venv\Scripts\Activate.ps1") {
+        Write-Host "--- Activation du venv... ---" -ForegroundColor Green
+        & .\.venv\Scripts\Activate.ps1
+    } else {
+        Write-Host "Erreur : Le script d'activation est introuvable." -ForegroundColor Red
+    }
 }
 
 # 3. Generation de l'arborescence
